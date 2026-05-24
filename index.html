@@ -1,0 +1,717 @@
+bash
+
+cat > /home/claude/kenyalang_figma.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=1280"/>
+<title>BorneoEV — Kenyalang X1 Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#090D13;
+  --panel:#111827;
+  --panel2:#121C32;
+  --card:#1a2235;
+  --primary:#00B4F5;
+  --primary2:rgba(0,180,245,0.15);
+  --green:#22C55E;
+  --green2:rgba(34,197,94,0.15);
+  --amber:#F59E0B;
+  --red:#EF4444;
+  --red2:rgba(239,68,68,0.15);
+  --white:#FFFFFF;
+  --text:#E8EDF5;
+  --muted:#6B7A8E;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.14);
+  --yellow:#F7FF00;
+  --radius:4px;
+  --radius-lg:12px;
+  --shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#000;font-family:'Exo 2',sans-serif;color:var(--text);min-height:100vh;}
+button{cursor:pointer;font-family:'Exo 2',sans-serif;}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:999;background:var(--panel2);border-bottom:2px solid var(--primary);padding:8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.nav-brand{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--primary);letter-spacing:2px;text-transform:uppercase;border:1px solid var(--primary);border-radius:999px;padding:3px 12px;margin-right:6px;}
+.snav{background:none;border:1px solid var(--border2);border-radius:999px;padding:5px 14px;font-size:11px;color:var(--muted);transition:all .2s;letter-spacing:.5px;text-transform:uppercase;}
+.snav:hover{border-color:var(--primary);color:var(--primary);}
+.snav.on{background:var(--primary);border-color:var(--primary);color:#000;font-weight:700;}
+.nav-demos{margin-left:auto;display:flex;gap:6px;}
+.dbtn{background:none;border:1px solid rgba(239,68,68,.4);border-radius:999px;padding:4px 10px;font-size:10px;color:rgba(239,68,68,.7);transition:all .2s;text-transform:uppercase;letter-spacing:.5px;}
+.dbtn:hover{background:rgba(239,68,68,.1);border-color:var(--red);color:var(--red);}
+.dbtn.blue{border-color:rgba(0,180,245,.4);color:rgba(0,180,245,.7);}
+.dbtn.blue:hover{background:var(--primary2);border-color:var(--primary);color:var(--primary);}
+
+/* SCREENS */
+.screen{display:none;padding-top:52px;}
+.screen.on{display:block;}
+
+/* SCREEN LABEL BAR */
+.slb{background:var(--panel2);border-bottom:1px solid var(--border2);padding:10px 20px;display:flex;align-items:center;gap:10px;}
+.slb-badge{background:var(--primary);color:#000;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:1px;text-transform:uppercase;}
+.slb-badge.red{background:var(--red);}
+.slb-name{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;color:var(--white);letter-spacing:.5px;}
+.slb-sub{font-size:11px;color:var(--muted);margin-left:auto;}
+
+/* DASHBOARD FRAME */
+.dash{background:var(--bg);border:1px solid var(--border2);border-radius:var(--radius-lg);margin:14px 20px;overflow:hidden;box-shadow:var(--shadow);display:grid;grid-template-columns:195px 1fr 195px;grid-template-rows:auto 54px;}
+
+/* PANELS */
+.lp{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.rp{background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;}
+.ctr{background:var(--panel2);position:relative;min-height:380px;}
+.bbar{grid-column:1/-1;background:var(--panel2);border-top:1px solid var(--border2);display:flex;align-items:center;padding:0 12px;gap:0;height:54px;}
+
+/* PANEL HEADER */
+.ph{padding:9px 12px 7px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.ph-dot{width:7px;height:7px;border-radius:50%;}
+.ph-lbl{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);}
+
+/* BATTERY RING */
+.ring-wrap{display:flex;flex-direction:column;align-items:center;padding:14px 12px 8px;}
+
+/* RANGE */
+.rng{text-align:center;padding:2px 0 8px;}
+.rng-n{font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;color:var(--white);}
+.rng-u{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* YELLOW BADGE (Demo Low Battery) */
+.demo-badge{margin:0 10px 8px;background:var(--yellow);border-radius:var(--radius);padding:4px 8px;font-size:11px;font-weight:700;color:#000;display:inline-block;font-family:'Rajdhani',sans-serif;letter-spacing:.5px;}
+
+/* STAT CARDS */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 10px 8px;}
+.stat{background:var(--card);border-radius:var(--radius);padding:7px 8px;text-align:center;}
+.sv{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;}
+.sl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-top:1px;}
+
+/* EFFICIENCY BAR */
+.eff{padding:0 10px 8px;}
+.eff-top{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.8px;}
+.eff-track{height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;}
+.eff-fill{height:100%;background:var(--green);border-radius:3px;}
+
+/* NEAREST CHARGER BTN */
+.cbtn{margin:0 10px 10px;background:var(--card);border:1px solid var(--primary);border-radius:var(--radius);padding:8px 10px;display:flex;align-items:center;gap:7px;cursor:pointer;transition:all .2s;}
+.cbtn:hover{background:var(--primary2);}
+.cbtn-ic{font-size:14px;}
+.cbtn-t{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:.5px;}
+.cbtn-s{font-size:10px;color:var(--muted);}
+.cbtn-d{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--white);margin-left:auto;}
+
+/* BACK HOME BTN */
+.back-btn{margin:0 10px 8px;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:5px 10px;font-size:11px;font-weight:600;color:var(--text);cursor:pointer;font-family:'Rajdhani',sans-serif;letter-spacing:.5px;text-transform:uppercase;transition:all .2s;display:inline-block;}
+.back-btn:hover{border-color:var(--primary);color:var(--primary);}
+
+/* MAP */
+.map-bg{position:absolute;inset:0;}
+.msvg{width:100%;height:100%;}
+.rd{stroke:#1e2d42;stroke-width:18;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.rdm{stroke:#162030;stroke-width:9;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.rt{stroke:#00B4F5;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+
+/* NAV TOP BAR */
+.ntop{position:absolute;top:0;left:0;right:0;height:54px;background:rgba(18,28,50,.97);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:10px;z-index:5;}
+.t-arr{width:36px;height:36px;background:var(--primary);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:#000;font-size:18px;font-weight:700;flex-shrink:0;}
+.t-dist{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--white);line-height:1;}
+.t-road{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.eta-n{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--white);}
+.eta-l{font-size:9px;color:var(--muted);text-align:right;text-transform:uppercase;letter-spacing:.5px;}
+
+/* SPEED */
+.spd{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;}
+.spd-n{font-family:'Rajdhani',sans-serif;font-size:58px;font-weight:700;color:var(--white);line-height:1;}
+.spd-u{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+
+/* COMPASS */
+.compass{position:absolute;bottom:70px;right:14px;width:52px;height:52px;opacity:.7;}
+
+/* CHARGER PINS ON MAP */
+.pin-red{fill:#1a0505;stroke:#EF4444;stroke-width:2;}
+.pin-green{fill:#0a1a0a;stroke:#22C55E;stroke-width:2;}
+.pin-amber{fill:#1a1205;stroke:#F59E0B;stroke-width:2;}
+
+/* CLIMATE PANEL */
+.temp-hero{text-align:center;padding:14px 12px 4px;}
+.temp-big{font-family:'Rajdhani',sans-serif;font-size:54px;font-weight:700;color:var(--white);line-height:1;}
+.temp-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:2px;}
+.temp-ctrl{display:flex;justify-content:center;gap:8px;padding:8px 12px 10px;}
+.t-btn{width:60px;height:44px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border2);font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;color:var(--white);display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.t-btn:hover{background:var(--primary2);border-color:var(--primary);}
+.t-btn:active{transform:scale(.93);}
+
+/* AC TOGGLE */
+.actog{margin:0 12px 10px;height:46px;border-radius:var(--radius);background:var(--green2);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:all .2s;}
+.actog.off{background:var(--card);border-color:var(--border2);}
+.actog:hover{opacity:.85;}
+.ac-lbl{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--green);text-transform:uppercase;}
+.actog.off .ac-lbl{color:var(--muted);}
+
+/* FAN */
+.fan-sec{padding:0 12px 8px;}
+.fan-lbl{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;margin-bottom:5px;}
+.fan-bars{display:flex;align-items:flex-end;gap:4px;height:36px;}
+.fb{flex:1;border-radius:2px 2px 0 0;background:rgba(255,255,255,0.08);cursor:pointer;transition:all .2s;}
+.fb.on{background:var(--primary);}
+
+/* AIRFLOW */
+.af-sec{padding:0 12px 10px;}
+.af-lbl{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;margin-bottom:6px;}
+.af-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.afb{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:6px 2px;text-align:center;cursor:pointer;transition:all .2s;}
+.afb.on{border-color:var(--primary);background:var(--primary2);}
+.afb:hover{border-color:var(--primary);}
+.afb-ic{font-size:14px;}
+.afb-lb{font-size:9px;color:var(--muted);margin-top:1px;text-transform:uppercase;letter-spacing:.3px;}
+
+/* BOTTOM BAR */
+.bg{display:flex;align-items:center;gap:6px;}
+.bdv{width:1px;height:26px;background:var(--border2);margin:0 8px;}
+.bi{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.bb{height:36px;min-width:36px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;color:var(--text);padding:0 10px;gap:5px;transition:all .2s;font-family:'Exo 2',sans-serif;}
+.bb:hover{background:var(--border);border-color:var(--border2);}
+.bb.sos{min-width:80px;background:#4a0000;border-color:var(--red);color:var(--red);font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;border-radius:var(--radius-lg);}
+.bb.sos:hover{background:var(--red);color:#fff;}
+.bb.charger{border-color:var(--primary);}
+.bb.charger:hover{background:var(--primary2);}
+.blbl{font-size:8px;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;}
+.bsp{flex:1;}
+.brand{text-align:right;line-height:1.3;}
+.brand-n{font-family:'Rajdhani',sans-serif;font-size:13px;color:var(--white);font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.brand-s{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+
+/* ── CLIMATE DRAWER (bottom drawer, white/light) ── */
+.drawer{position:absolute;bottom:54px;left:0;right:0;background:var(--panel2);border-top:2px solid var(--primary);z-index:8;padding:10px 16px;display:flex;align-items:center;gap:16px;}
+.d-handle{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:36px;height:4px;background:var(--border2);border-radius:2px;}
+.d-sec{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.d-lbl{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;}
+.d-ctrl{display:flex;align-items:center;gap:5px;}
+.d-btn{width:30px;height:30px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--white);cursor:pointer;transition:all .15s;}
+.d-btn:hover{border-color:var(--primary);color:var(--primary);}
+.d-val{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:var(--white);min-width:38px;text-align:center;}
+.d-ac{height:34px;border-radius:var(--radius);background:var(--green2);border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;cursor:pointer;}
+.d-ac-lbl{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--green);text-transform:uppercase;}
+.d-divider{width:1px;height:40px;background:var(--border);}
+.d-fan{display:flex;align-items:flex-end;gap:3px;height:26px;}
+.d-fb{width:10px;border-radius:2px 2px 0 0;background:rgba(255,255,255,0.1);}
+.d-fb.on{background:var(--primary);}
+.d-af{display:flex;gap:4px;}
+.d-afb{width:28px;height:28px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;}
+.d-afb.on{border-color:var(--primary);background:var(--primary2);}
+
+/* ── CHARGER MAP SCREEN ── */
+.charger-map-lp{background:var(--panel);}
+.nearest-card{margin:0 10px 8px;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:9px 10px;}
+.nc-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-family:'Rajdhani',sans-serif;margin-bottom:4px;}
+.nc-name{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.3px;}
+.nc-detail{font-size:10px;color:var(--muted);margin-top:2px;}
+.nc-time{font-size:10px;color:var(--green);margin-top:2px;}
+.nc-route{display:block;width:100%;margin-top:8px;background:var(--green);border:none;border-radius:var(--radius);padding:6px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;color:#000;cursor:pointer;text-transform:uppercase;letter-spacing:1px;transition:all .2s;text-align:center;}
+.nc-route:hover{background:#16a34a;}
+.map-legend{position:absolute;bottom:62px;left:10px;background:rgba(9,13,19,.9);border:1px solid var(--border2);border-radius:var(--radius);padding:5px 10px;display:flex;gap:10px;z-index:6;}
+.leg{font-size:10px;display:flex;align-items:center;gap:5px;color:var(--muted);}
+.leg-dot{width:8px;height:8px;border-radius:50%;}
+
+/* ── LOW BATTERY ALERT SCREEN ── */
+.alert-lp{background:#0d0408 !important;}
+.low-batt-badge{margin:0 10px 8px;background:rgba(239,68,68,0.15);border:1px solid var(--red);border-radius:var(--radius);padding:7px 10px;text-align:center;}
+.lbb-title{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px;}
+.lbb-sub{font-size:10px;color:rgba(239,68,68,0.6);margin-top:2px;}
+.route-btn{margin:0 10px 8px;background:var(--card);border:1px solid var(--primary);border-radius:var(--radius);padding:7px 10px;display:flex;align-items:center;gap:7px;cursor:pointer;transition:all .2s;}
+.route-btn:hover{background:var(--primary2);}
+.route-btn-t{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:.5px;}
+
+/* BATTERY LOW TOAST */
+.toast{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:82%;background:rgba(20,5,8,.97);border:1.5px solid var(--red);border-radius:var(--radius-lg);padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:20;box-shadow:0 4px 20px rgba(239,68,68,0.3);}
+.t-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;animation:pr 1.2s infinite;}
+@keyframes pr{0%,100%{opacity:1;}50%{opacity:.2;}}
+.t-txt{flex:1;font-size:13px;color:#fca5a5;}
+.t-txt b{color:var(--red);font-weight:700;}
+.t-cta{background:var(--primary);border:none;border-radius:var(--radius);padding:7px 14px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:#000;cursor:pointer;white-space:nowrap;letter-spacing:.5px;text-transform:uppercase;transition:all .2s;}
+.t-cta:hover{background:#00a2dd;}
+.t-x{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;}
+
+/* ── CHARGER SELECTION MODAL (Serian Rest Stop) ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;}
+.modal{background:#f0f0f0;border-radius:var(--radius-lg);width:100%;max-width:520px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.8);}
+.modal-t{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:#000;margin-bottom:18px;text-align:center;letter-spacing:.5px;}
+.charger-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.cc{border-radius:var(--radius-lg);padding:18px 14px;text-align:left;cursor:pointer;transition:all .2s;}
+.cc.available{background:#9DC88D;border:none;}
+.cc.busy{background:#C97B7B;border:none;}
+.cc.offline{background:#9C9C9C;border:none;}
+.cc:hover{opacity:.85;transform:scale(1.02);}
+.cc-status{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:#000;margin-bottom:6px;}
+.cc-km{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:#000;margin-bottom:2px;}
+.cc-time{font-size:13px;color:rgba(0,0,0,0.7);margin-bottom:2px;}
+.cc-slots{font-size:12px;color:rgba(0,0,0,0.7);margin-bottom:12px;line-height:1.4;}
+.cc-go{display:block;width:100%;background:#000;border:none;border-radius:999px;padding:8px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:#fff;cursor:pointer;letter-spacing:1px;}
+.cc-go:hover{background:#222;}
+.modal-cl{width:100%;background:none;border:1px solid #999;border-radius:var(--radius);padding:9px;font-family:'Rajdhani',sans-serif;font-size:12px;color:#555;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.5px;}
+.modal-cl:hover{border-color:#333;color:#000;}
+
+/* SOS MODAL */
+.sos-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:center;justify-content:center;}
+.sos-modal-bg.open{display:flex;}
+.sos-modal{background:#e8e8e8;border-radius:var(--radius-lg);width:480px;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.9);}
+.sos-title{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:#000;margin-bottom:14px;}
+.sos-msg{font-size:16px;color:#444;margin-bottom:24px;line-height:1.5;}
+.sos-cancel{background:#C97B7B;border:none;border-radius:999px;padding:12px 40px;font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--red);cursor:pointer;transition:all .2s;}
+.sos-cancel:hover{background:#b56b6b;}
+
+/* NAVIGATION SCREEN */
+.nav-lp{background:var(--panel);}
+.ns-card{margin:0 10px 8px;background:var(--card);border:1px solid var(--green);border-radius:var(--radius);padding:9px 10px;}
+.ns-hdr{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-family:'Rajdhani',sans-serif;margin-bottom:3px;}
+.ns-name{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--green);text-transform:uppercase;}
+.ns-detail{font-size:10px;color:var(--muted);margin-top:2px;}
+.ns-time{font-size:10px;color:var(--green);margin-top:2px;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div id="nav">
+  <span class="nav-brand">Kenyalang X1</span>
+  <button class="snav on" onclick="go('s1',this)">Home</button>
+  <button class="snav" onclick="go('s2',this)">Climate</button>
+  <button class="snav" onclick="go('s3',this)">Charger Map</button>
+  <button class="snav" onclick="go('s4',this)">Low Battery</button>
+  <button class="snav" onclick="go('s5',this)">Navigation</button>
+  <div class="nav-demos">
+    <button class="dbtn" onclick="go('s4',document.querySelectorAll('.snav')[3])">⚠ Low Battery Demo</button>
+    <button class="dbtn blue" onclick="openCharger()">⚡ Charger Demo</button>
+    <button class="dbtn" onclick="openSOS()" style="border-color:rgba(239,68,68,.6);color:rgba(239,68,68,.8);">🆘 SOS Demo</button>
+  </div>
+</div>
+
+<!-- CHARGER MODAL -->
+<div class="modal-bg" id="charger-modal" onclick="closeCharger(event)">
+  <div class="modal">
+    <div class="modal-t">Serian Rest Stop Selection</div>
+    <div class="charger-cards">
+      <div class="cc available" onclick="routeNow()">
+        <div class="cc-status">Available</div>
+        <div class="cc-km">25km</div>
+        <div class="cc-time">22min</div>
+        <div class="cc-slots">3 / 5 available<br>station</div>
+        <button class="cc-go">GO</button>
+      </div>
+      <div class="cc busy">
+        <div class="cc-status">Busy</div>
+        <div class="cc-km">42km</div>
+        <div class="cc-time">39min</div>
+        <div class="cc-slots">0 / 5 available<br>station</div>
+        <button class="cc-go">GO</button>
+      </div>
+      <div class="cc offline">
+        <div class="cc-status">Offline</div>
+        <div class="cc-km">—</div>
+        <div class="cc-time">—</div>
+        <div class="cc-slots">Unavailable<br>station</div>
+        <button class="cc-go" style="opacity:.5;" disabled>GO</button>
+      </div>
+    </div>
+    <button class="modal-cl" onclick="closeCharger()">Close</button>
+  </div>
+</div>
+
+<!-- SOS MODAL -->
+<div class="sos-modal-bg" id="sos-modal" onclick="closeSOS(event)">
+  <div class="sos-modal">
+    <div class="sos-title">Call now</div>
+    <div class="sos-msg">Sending vehicle data and location<br>automatically...</div>
+    <button class="sos-cancel" onclick="closeSOS()">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 1: HOME
+═══════════════════════════════════ -->
+<div class="screen on" id="s1">
+  <div class="slb"><span class="sl-badge">Screen 1</span><span class="sl-name">Home Dashboard — Default State</span><span class="sl-sub">0 taps · 4 persistent data points · always visible</span></div>
+  <div class="dash">
+    <!-- LEFT -->
+    <div class="lp">
+      <div class="ph"><div class="ph-dot" style="background:var(--green);box-shadow:0 0 6px var(--green);"></div><span class="ph-lbl">Energy &amp; Charging</span></div>
+      <div style="padding:4px 10px 0;"><span class="demo-badge">Demo Low Battery</span></div>
+      <div class="ring-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#22C55E" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="301" stroke-dashoffset="75" transform="rotate(-90 60 60)"/>
+          <text x="60" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="white" font-family="'Rajdhani',sans-serif">75 %</text>
+          <text x="60" y="72" text-anchor="middle" font-size="10" fill="#6B7A8E" font-family="'Exo 2',sans-serif" letter-spacing="2">BATTERY</text>
+        </svg>
+      </div>
+      <div class="rng"><span class="rng-n">412</span> <span class="rng-u"> km range</span></div>
+      <div class="stats">
+        <div class="stat"><div class="sv" style="color:var(--green);">+2.1</div><div class="sl">kW regen</div></div>
+        <div class="stat"><div class="sv" style="color:var(--amber);">14.3</div><div class="sl">kW using</div></div>
+      </div>
+      <div class="eff">
+        <div class="eff-top"><span>Efficiency</span><span style="color:var(--green);">7.2 km/kWh</span></div>
+        <div class="eff-track"><div class="eff-fill" style="width:72%;"></div></div>
+      </div>
+      <div class="cbtn" onclick="openCharger()">
+        <span class="cbtn-ic">⚡</span>
+        <div><div class="cbtn-t">Nearest Charger</div><div class="cbtn-s">Serian Rest Stop</div></div>
+        <div class="cbtn-d">25 km</div>
+      </div>
+    </div>
+    <!-- CENTRE MAP -->
+    <div class="ctr">
+      <div class="map-bg">
+        <svg class="msvg" viewBox="0 0 680 380" preserveAspectRatio="xMidYMid slice">
+          <rect width="680" height="380" fill="#0d1520"/>
+          <ellipse cx="200" cy="100" rx="200" ry="80" fill="#0a1018" opacity=".9"/>
+          <ellipse cx="500" cy="300" rx="180" ry="120" fill="#0a1018" opacity=".8"/>
+          <!-- Roads -->
+          <path class="rdm" d="M80 50Q200 120 260 220"/>
+          <path class="rdm" d="M600 40Q500 140 440 260"/>
+          <path class="rd" d="M-10 190Q160 175 340 168Q520 161 700 154"/>
+          <path class="rd" d="M200 -10Q240 80 280 168Q310 240 320 380"/>
+          <path class="rd" d="M340 -10Q335 80 330 168Q325 260 310 380"/>
+          <!-- Route line blue -->
+          <path class="rt" d="M315 380Q318 300 322 240Q326 200 330 168Q340 130 370 90Q395 58 420 10"/>
+          <!-- Pin RED 42km -->
+          <ellipse cx="420" cy="90" rx="22" ry="16" class="pin-red" rx="12"/>
+          <circle cx="420" cy="90" r="14" class="pin-red"/>
+          <text x="420" y="94" text-anchor="middle" font-size="13" fill="#EF4444" font-family="sans-serif">⚡</text>
+          <rect x="396" y="68" width="48" height="16" rx="4" fill="#1a0505" stroke="#EF4444" stroke-width=".8"/>
+          <text x="420" y="79" text-anchor="middle" font-size="9" fill="#EF4444" font-family="'Exo 2',sans-serif">42km</text>
+          <!-- Pin GREEN 25km -->
+          <circle cx="370" cy="150" r="14" class="pin-green"/>
+          <text x="370" y="154" text-anchor="middle" font-size="13" fill="#22C55E" font-family="sans-serif">⚡</text>
+          <rect x="346" y="128" width="48" height="16" rx="4" fill="#0a1a0a" stroke="#22C55E" stroke-width=".8"/>
+          <text x="370" y="139" text-anchor="middle" font-size="9" fill="#22C55E" font-family="'Exo 2',sans-serif">25km</text>
+          <!-- Pin AMBER 19km -->
+          <circle cx="350" cy="210" r="13" class="pin-amber"/>
+          <text x="350" y="214" text-anchor="middle" font-size="12" fill="#F59E0B" font-family="sans-serif">⚡</text>
+          <rect x="326" y="189" width="48" height="16" rx="4" fill="#1a1205" stroke="#F59E0B" stroke-width=".8"/>
+          <text x="350" y="200" text-anchor="middle" font-size="9" fill="#F59E0B" font-family="'Exo 2',sans-serif">19 km</text>
+          <!-- Vehicle -->
+          <circle cx="322" cy="295" r="14" fill="rgba(255,255,255,0.9)" stroke="white" stroke-width="2"/>
+          <circle cx="322" cy="295" r="5" fill="#333"/>
+          <!-- Roads behind vehicle for depth -->
+          <path d="M290 380 L310 200 L340 200 L355 380Z" fill="#1e2d42" opacity=".4"/>
+          <path d="M300 380 L316 220 L328 220 L342 380Z" fill="#243348" opacity=".6"/>
+        </svg>
+      </div>
+      <!-- Nav top -->
+      <div class="ntop">
+        <div class="t-arr">↑</div>
+        <div style="flex:1;"><div class="t-dist">In 12 km</div><div class="t-road">Continue on Pan Borneo Highway</div></div>
+        <div><div class="eta-n">12:07</div><div class="eta-l">ETA · 128 km left</div></div>
+      </div>
+      <!-- Speed -->
+      <div class="spd"><div class="spd-n">87</div><div class="spd-u">km/H</div></div>
+      <!-- Compass -->
+      <svg class="compass" viewBox="0 0 52 52">
+        <circle cx="26" cy="26" r="24" fill="rgba(9,13,19,.8)" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+        <text x="26" y="14" text-anchor="middle" font-size="9" fill="var(--red)" font-family="'Rajdhani',sans-serif" font-weight="700">N</text>
+        <text x="26" y="42" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)" font-family="'Rajdhani',sans-serif">S</text>
+        <text x="10" y="30" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)" font-family="'Rajdhani',sans-serif">W</text>
+        <text x="42" y="30" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)" font-family="'Rajdhani',sans-serif">E</text>
+        <path d="M26 10 L22 26 L26 24 L30 26Z" fill="var(--red)"/>
+        <path d="M26 42 L22 26 L26 28 L30 26Z" fill="rgba(255,255,255,.4)"/>
+      </svg>
+    </div>
+    <!-- RIGHT CLIMATE -->
+    <div class="rp">
+      <div class="ph"><div class="ph-dot" style="background:var(--primary);box-shadow:0 0 6px var(--primary);"></div><span class="ph-lbl">Climate Control</span></div>
+      <div class="temp-hero"><div class="temp-big">22°C</div><div class="temp-sub">Cabin AC On</div></div>
+      <div class="temp-ctrl">
+        <button class="t-btn" onclick="adjTemp(-1)">−</button>
+        <button class="t-btn" onclick="adjTemp(1)">+</button>
+      </div>
+      <div class="actog" id="actog" onclick="togAC()"><span style="font-size:15px;">❄️</span><span class="ac-lbl" id="aclbl">A/C ON</span></div>
+      <div class="fan-sec">
+        <div class="fan-lbl">Fan Speed · Level 3/5</div>
+
+        <div class="fan-bars"> 
+          <div class="fb on" style="height:18%;" onclick="setFan(1)"></div>
+          <div class="fb on" style="height:36%;" onclick="setFan(2)"></div>
+          <div class="fb on" style="height:56%;" onclick="setFan(3)"></div>
+		  <div class="fb" style="height:74%;" onclick="setFan(4)"></div>
+		  <div class="fb" style="height:92%;" onclick="setFan(5)"></div>
+        </div>
+      </div>
+      <div class="af-sec">
+        <div class="af-lbl">Air Flow</div>
+        <div class="af-grid">
+          <div class="afb on" onclick="setAF(0)"><div class="afb-ic">💨</div><div class="afb-lb">Face</div></div>
+          <div class="afb" onclick="setAF(1)"><div class="afb-ic">🦶</div><div class="afb-lb">Feet</div></div>
+          <div class="afb" onclick="setAF(2)"><div class="afb-ic">🌬️</div><div class="afb-lb">Both</div></div>
+          <div class="afb" onclick="setAF(3)"><div class="afb-ic">🪟</div><div class="afb-lb">Defrost</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- BOTTOM BAR -->
+    <div class="bbar">
+      <div class="bg"><div class="bi"><button class="bb sos" onclick="openSOS()">SOS</button></div></div>
+      <div class="bdv"></div>
+      <div class="bg">
+        <div class="bi"><button class="bb">📞</button><div class="blbl">Call</div></div>
+        <div class="bi"><button class="bb" id="nmute" onclick="togMute()" style="gap:4px;padding:0 10px;">🔊 <span style="font-size:10px;">Nav Voice</span></button><div class="blbl">Nav Voice</div></div>
+        <div class="bi"><button class="bb">⏭</button><div class="blbl">Media</div></div>
+        <div class="bi"><button class="bb charger" onclick="openCharger()" style="gap:4px;padding:0 10px;">⚡ <span style="font-size:10px;color:var(--primary);font-weight:600;">Charger</span></button><div class="blbl">Charger</div></div>
+      </div>
+      <div class="bsp"></div>
+      <div class="brand"><div class="brand-n">Kenyalang X1</div><div class="brand-s">Borneo EV</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 2: CLIMATE DRAWER
+═══════════════════════════════════ -->
+<div class="screen" id="s2">
+  <div class="slb"><span class="sl-badge">Screen 2</span><span class="sl-name">Climate Control — Drawer Expanded</span><span class="sl-sub">Trigger: tap temp widget · bottom drawer slides up</span></div>
+  <div class="dash">
+    <div class="lp">
+      <div class="ph"><div class="ph-dot" style="background:var(--green);box-shadow:0 0 6px var(--green);"></div><span class="ph-lbl">Energy &amp; Charging</span></div>
+      <button class="back-btn" onclick="go('s1',document.querySelectorAll('.snav')[0])">Back Home</button>
+      <div class="ring-wrap"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/><circle cx="60" cy="60" r="48" fill="none" stroke="#22C55E" stroke-width="9" stroke-linecap="round" stroke-dasharray="301" stroke-dashoffset="75" transform="rotate(-90 60 60)"/><text x="60" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="white" font-family="'Rajdhani',sans-serif">75 %</text><text x="60" y="72" text-anchor="middle" font-size="10" fill="#6B7A8E" font-family="'Exo 2',sans-serif" letter-spacing="2">BATTERY</text></svg></div>
+      <div class="rng"><span class="rng-n">412</span> <span class="rng-u"> km range</span></div>
+      <div class="stats"><div class="stat"><div class="sv" style="color:var(--green);">+2.1</div><div class="sl">kW regen</div></div><div class="stat"><div class="sv" style="color:var(--amber);">14.3</div><div class="sl">kW using</div></div></div>
+      <div class="cbtn" onclick="openCharger()"><span class="cbtn-ic">⚡</span><div><div class="cbtn-t">Nearest Charger</div><div class="cbtn-s">Serian Rest Stop</div></div><div class="cbtn-d">25 km</div></div>
+    </div>
+    <div class="ctr">
+      <div class="map-bg"><svg class="msvg" viewBox="0 0 680 380" preserveAspectRatio="xMidYMid slice"><rect width="680" height="380" fill="#0d1520"/><ellipse cx="200" cy="100" rx="200" ry="80" fill="#0a1018" opacity=".9"/><path class="rdm" d="M80 50Q200 120 260 220"/><path class="rd" d="M-10 190Q160 175 340 168Q520 161 700 154"/><path class="rd" d="M200 -10Q240 80 280 168Q310 240 320 380"/><path class="rd" d="M340 -10Q335 80 330 168Q325 260 310 380"/><path class="rt" d="M315 380Q318 300 322 240Q326 200 330 168Q340 130 370 90Q395 58 420 10"/><circle cx="420" cy="90" r="14" class="pin-red"/><text x="420" y="94" text-anchor="middle" font-size="13" fill="#EF4444" font-family="sans-serif">⚡</text><rect x="396" y="68" width="48" height="16" rx="4" fill="#1a0505" stroke="#EF4444" stroke-width=".8"/><text x="420" y="79" text-anchor="middle" font-size="9" fill="#EF4444" font-family="'Exo 2',sans-serif">42km</text><circle cx="370" cy="150" r="14" class="pin-green"/><text x="370" y="154" text-anchor="middle" font-size="13" fill="#22C55E" font-family="sans-serif">⚡</text><rect x="346" y="128" width="48" height="16" rx="4" fill="#0a1a0a" stroke="#22C55E" stroke-width=".8"/><text x="370" y="139" text-anchor="middle" font-size="9" fill="#22C55E" font-family="'Exo 2',sans-serif">25km</text><circle cx="322" cy="295" r="14" fill="rgba(255,255,255,0.9)" stroke="white" stroke-width="2"/><circle cx="322" cy="295" r="5" fill="#333"/></svg></div>
+      <div class="ntop"><div class="t-arr">↑</div><div style="flex:1;"><div class="t-dist">In 12 km</div><div class="t-road">Continue on Pan Borneo Highway</div></div><div><div class="eta-n">12:07</div><div class="eta-l">ETA · 128 km left</div></div></div>
+      <div class="spd" style="bottom:114px;"><div class="spd-n" style="font-size:44px;">87</div><div class="spd-u">km/H</div></div>
+      <!-- CLIMATE DRAWER -->
+      <div class="drawer">
+        <div class="d-handle"></div>
+        <div class="d-sec"><div class="d-lbl">Temp</div><div class="d-ctrl"><div class="d-btn">−</div><div class="d-val">22°C</div><div class="d-btn">+</div></div></div>
+        <div class="d-divider"></div>
+        <div class="d-sec"><div class="d-lbl">A/C</div><div class="d-ac"><span style="font-size:13px;">❄️</span><span class="d-ac-lbl">ON</span></div></div>
+        <div class="d-divider"></div>
+        <div class="d-sec"><div class="d-lbl">Fan</div><div class="d-fan"><div class="d-fb on" style="height:32%;"></div><div class="d-fb on" style="height:50%;"></div><div class="d-fb on" style="height:68%;"></div><div class="d-fb" style="height:84%;"></div><div class="d-fb" style="height:98%;"></div></div></div>
+        <div class="d-divider"></div>
+        <div class="d-sec"><div class="d-lbl">Air Flow</div><div class="d-af"><div class="d-afb on">💨</div><div class="d-afb">🦶</div><div class="d-afb">🌬️</div><div class="d-afb">🪟</div></div></div>
+        <div style="margin-left:auto;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">tap outside to close</div>
+      </div>
+    </div>
+    <div class="rp"><div class="ph"><div class="ph-dot" style="background:var(--primary);"></div><span class="ph-lbl">Climate Control</span></div><div class="temp-hero"><div class="temp-big">22°C</div><div class="temp-sub">Cabin AC On</div></div><div class="temp-ctrl"><button class="t-btn">−</button><button class="t-btn">+</button></div><div class="actog"><span style="font-size:15px;">❄️</span><span class="ac-lbl">A/C ON</span></div><div class="fan-sec"><div class="fan-lbl">Fan Speed · Level 3/5</div><div class="fan-bars"><div class="fb on" style="height:18%;"></div><div class="fb on" style="height:36%;"></div><div class="fb on" style="height:56%;"></div><div class="fb" style="height:74%;"></div><div class="fb" style="height:92%;"></div></div></div><div class="af-sec"><div class="af-lbl">Air Flow</div><div class="af-grid"><div class="afb on"><div class="afb-ic">💨</div><div class="afb-lb">Face</div></div><div class="afb"><div class="afb-ic">🦶</div><div class="afb-lb">Feet</div></div><div class="afb"><div class="afb-ic">🌬️</div><div class="afb-lb">Both</div></div><div class="afb"><div class="afb-ic">🪟</div><div class="afb-lb">Defrost</div></div></div></div></div>
+    <div class="bbar"><div class="bg"><div class="bi"><button class="bb sos" onclick="openSOS()">SOS</button></div></div><div class="bdv"></div><div class="bg"><div class="bi"><button class="bb">📞</button></div><div class="bi"><button class="bb" style="gap:4px;padding:0 10px;">🔊 <span style="font-size:10px;">Nav Voice</span></button></div><div class="bi"><button class="bb">⏭</button></div><div class="bi"><button class="bb charger" onclick="openCharger()" style="gap:4px;padding:0 10px;">⚡ <span style="font-size:10px;color:var(--primary);font-weight:600;">Charger</span></button></div></div><div class="bsp"></div><div class="brand"><div class="brand-n">Kenyalang X1</div><div class="brand-s">Borneo EV</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 3: CHARGER MAP VIEW
+═══════════════════════════════════ -->
+<div class="screen" id="s3">
+  <div class="slb"><span class="sl-badge">Screen 3</span><span class="sl-name">Charger Map View</span><span class="sl-sub">Tap a pin to route · tap back arrow to return</span></div>
+  <div class="dash">
+    <div class="lp charger-map-lp">
+      <div class="ph"><div class="ph-dot" style="background:var(--green);box-shadow:0 0 6px var(--green);"></div><span class="ph-lbl">Energy &amp; Charging</span></div>
+      <button class="back-btn" onclick="go('s1',document.querySelectorAll('.snav')[0])">Back Home</button>
+      <div class="ring-wrap"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/><circle cx="60" cy="60" r="48" fill="none" stroke="#22C55E" stroke-width="9" stroke-linecap="round" stroke-dasharray="301" stroke-dashoffset="75" transform="rotate(-90 60 60)"/><text x="60" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="white" font-family="'Rajdhani',sans-serif">75 %</text><text x="60" y="72" text-anchor="middle" font-size="10" fill="#6B7A8E" font-family="'Exo 2',sans-serif" letter-spacing="2">BATTERY</text></svg></div>
+      <div class="rng"><span class="rng-n">412</span> <span class="rng-u"> km range</span></div>
+      <div class="stats">
+        <div class="stat"><div class="sv" style="color:var(--green);">+2.1</div><div class="sl">kW regen</div></div>
+        <div class="stat"><div class="sv" style="color:var(--amber);">14.3</div><div class="sl">kW using</div></div>
+        <div class="stat"><div class="sv" style="color:var(--white);">7.2</div><div class="sl">km/kWh</div></div>
+        <div class="stat"><div class="sv" style="color:var(--primary);">412</div><div class="sl">km range</div></div>
+      </div>
+      <div class="nearest-card">
+        <div class="nc-label">Nearest Charger</div>
+        <div class="nc-name">Serian Rest Stop</div>
+        <div class="nc-detail">25km · 34kW DC Fast</div>
+        <div class="nc-time">Charge to 100%: ~22 min</div>
+        <button class="nc-route" onclick="openCharger()">Route to this charger station</button>
+      </div>
+    </div>
+    <div class="ctr">
+      <div class="map-bg"><svg class="msvg" viewBox="0 0 680 380" preserveAspectRatio="xMidYMid slice"><rect width="680" height="380" fill="#0d1520"/><ellipse cx="200" cy="100" rx="200" ry="80" fill="#0a1018" opacity=".9"/><ellipse cx="500" cy="300" rx="180" ry="120" fill="#0a1018" opacity=".8"/><path class="rdm" d="M80 50Q200 120 260 220"/><path class="rdm" d="M600 40Q500 140 440 260"/><path class="rd" d="M-10 190Q160 175 340 168Q520 161 700 154"/><path class="rd" d="M200 -10Q240 80 280 168Q310 240 320 380"/><path class="rd" d="M340 -10Q335 80 330 168Q325 260 310 380"/><path class="rt" d="M315 380Q318 300 322 240Q326 200 330 168Q340 130 370 90Q395 58 420 10"/><circle cx="420" cy="90" r="16" class="pin-red"/><text x="420" y="95" text-anchor="middle" font-size="14" fill="#EF4444" font-family="sans-serif">⚡</text><rect x="394" y="67" width="52" height="17" rx="4" fill="#1a0505" stroke="#EF4444" stroke-width="1"/><text x="420" y="79" text-anchor="middle" font-size="9" fill="#EF4444" font-family="'Exo 2',sans-serif">42km</text><circle cx="370" cy="150" r="16" class="pin-green"/><text x="370" y="155" text-anchor="middle" font-size="14" fill="#22C55E" font-family="sans-serif">⚡</text><rect x="344" y="127" width="52" height="17" rx="4" fill="#0a1a0a" stroke="#22C55E" stroke-width="1"/><text x="370" y="139" text-anchor="middle" font-size="9" fill="#22C55E" font-family="'Exo 2',sans-serif">25km</text><circle cx="350" cy="210" r="14" class="pin-amber"/><text x="350" y="215" text-anchor="middle" font-size="13" fill="#F59E0B" font-family="sans-serif">⚡</text><rect x="324" y="189" width="52" height="17" rx="4" fill="#1a1205" stroke="#F59E0B" stroke-width=".8"/><text x="350" y="200" text-anchor="middle" font-size="9" fill="#F59E0B" font-family="'Exo 2',sans-serif">19 km</text><circle cx="322" cy="295" r="14" fill="rgba(255,255,255,0.9)" stroke="white" stroke-width="2"/><circle cx="322" cy="295" r="5" fill="#333"/></svg></div>
+      <div class="ntop"><div class="t-arr" style="font-size:16px;">←</div><div style="flex:1;"><div class="t-dist">Charger Map View</div><div class="t-road">Tap a pin to route · tap back arrow to return</div></div></div>
+      <div class="map-legend">
+        <div class="leg"><div class="leg-dot" style="background:var(--green);"></div>Available</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--amber);"></div>Busy</div>
+        <div class="leg"><div class="leg-dot" style="background:#666;"></div>Offline</div>
+      </div>
+    </div>
+    <div class="rp"><div class="ph"><div class="ph-dot" style="background:var(--primary);"></div><span class="ph-lbl">Climate Control</span></div><div class="temp-hero"><div class="temp-big">22°C</div><div class="temp-sub">Cabin AC On</div></div><div class="temp-ctrl"><button class="t-btn">−</button><button class="t-btn">+</button></div><div class="actog"><span style="font-size:15px;">❄️</span><span class="ac-lbl">A/C ON</span></div><div class="fan-sec"><div class="fan-lbl">Fan Speed · Level 3/5</div><div class="fan-bars"><div class="fb on" style="height:18%;"></div><div class="fb on" style="height:36%;"></div><div class="fb on" style="height:56%;"></div><div class="fb" style="height:74%;"></div><div class="fb" style="height:92%;"></div></div></div><div class="af-sec"><div class="af-lbl">Air Flow</div><div class="af-grid"><div class="afb on"><div class="afb-ic">💨</div><div class="afb-lb">Face</div></div><div class="afb"><div class="afb-ic">🦶</div><div class="afb-lb">Feet</div></div><div class="afb"><div class="afb-ic">🌬️</div><div class="afb-lb">Both</div></div><div class="afb"><div class="afb-ic">🪟</div><div class="afb-lb">Defrost</div></div></div></div></div>
+    <div class="bbar"><div class="bg"><div class="bi"><button class="bb sos" onclick="openSOS()">SOS</button></div></div><div class="bdv"></div><div class="bg"><div class="bi"><button class="bb">📞</button></div><div class="bi"><button class="bb" style="gap:4px;padding:0 10px;">🔊 <span style="font-size:10px;">Nav Voice</span></button></div><div class="bi"><button class="bb">⏭</button></div><div class="bi"><button class="bb charger" onclick="openCharger()" style="gap:4px;padding:0 10px;">⚡ <span style="font-size:10px;color:var(--primary);font-weight:600;">Charger</span></button></div></div><div class="bsp"></div><div class="brand"><div class="brand-n">Kenyalang X1</div><div class="brand-s">Borneo EV</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 4: LOW BATTERY ALERT
+═══════════════════════════════════ -->
+<div class="screen" id="s4">
+  <div class="slb"><span class="sl-badge red">Screen 4</span><span class="sl-name">Low Battery Alert — 15% Critical</span><span class="sl-sub">Auto-triggered · Non-blocking toast · 1-tap route</span></div>
+  <div class="dash">
+    <div class="lp alert-lp">
+      <div class="ph"><div class="ph-dot" style="background:var(--red);box-shadow:0 0 6px var(--red);"></div><span class="ph-lbl">Energy &amp; Charging</span></div>
+      <button class="back-btn" onclick="go('s1',document.querySelectorAll('.snav')[0])">Back Home</button>
+      <div class="ring-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(239,68,68,0.12)" stroke-width="9"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#EF4444" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="301" stroke-dashoffset="256" transform="rotate(-90 60 60)"/>
+          <text x="60" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#F87171" font-family="'Rajdhani',sans-serif">15 %</text>
+          <text x="60" y="72" text-anchor="middle" font-size="9" fill="rgba(248,113,113,0.6)" font-family="'Exo 2',sans-serif" letter-spacing="2">CRITICAL</text>
+        </svg>
+      </div>
+      <div class="rng"><span class="rng-n" style="color:#F87171;">79</span> <span class="rng-u"> km range</span></div>
+      <div class="stats">
+        <div class="stat"><div class="sv" style="color:var(--green);">+1.8</div><div class="sl">kW regen</div></div>
+        <div class="stat"><div class="sv" style="color:var(--amber);">15.1</div><div class="sl">kW using</div></div>
+      </div>
+      <div class="low-batt-badge">
+        <div class="lbb-title">⚠ Low Battery</div>
+        <div class="lbb-sub">Alert triggered at 15%</div>
+      </div>
+      <div class="route-btn" onclick="routeNow()">
+        <span style="font-size:13px;">⚡</span>
+        <div><div class="route-btn-t">Route to charger</div><div class="cbtn-s">Serian · 25km</div></div>
+      </div>
+    </div>
+    <div class="ctr">
+      <div class="map-bg"><svg class="msvg" viewBox="0 0 680 380" preserveAspectRatio="xMidYMid slice"><rect width="680" height="380" fill="#0d0510"/><ellipse cx="200" cy="100" rx="200" ry="80" fill="#080310" opacity=".9"/><path class="rdm" d="M80 50Q200 120 260 220"/><path class="rd" d="M-10 190Q160 175 340 168Q520 161 700 154"/><path class="rd" d="M200 -10Q240 80 280 168Q310 240 320 380"/><path class="rd" d="M340 -10Q335 80 330 168Q325 260 310 380"/><path class="rt" style="stroke:#EF4444;" d="M315 380Q318 300 322 240Q326 200 330 168Q340 130 370 90Q395 58 420 10"/><circle cx="370" cy="150" r="14" class="pin-green"/><text x="370" y="154" text-anchor="middle" font-size="13" fill="#22C55E" font-family="sans-serif">⚡</text><rect x="346" y="128" width="48" height="16" rx="4" fill="#0a1a0a" stroke="#22C55E" stroke-width=".8"/><text x="370" y="139" text-anchor="middle" font-size="9" fill="#22C55E" font-family="'Exo 2',sans-serif">25km</text><circle cx="322" cy="295" r="14" fill="rgba(239,68,68,0.3)" stroke="#EF4444" stroke-width="2"/><circle cx="322" cy="295" r="5" fill="#EF4444"/><circle cx="322" cy="295" r="2" fill="white"/></svg></div>
+      <!-- BATTERY LOW TOAST -->
+      <div class="toast">
+        <div class="t-dot"></div>
+        <div class="t-txt"><b>Battery Low</b> — nearest charger 25 km</div>
+        <button class="t-cta" onclick="routeNow()">Route now</button>
+        <button class="t-x" onclick="this.closest('.toast').style.display='none'">✕</button>
+      </div>
+      <div class="ntop"><div class="t-arr">↑</div><div style="flex:1;"><div class="t-dist">In 12 km</div><div class="t-road">Continue on Pan Borneo Highway</div></div><div><div class="eta-n">13:07</div><div class="eta-l">ETA · 128 km left</div></div></div>
+      <div class="spd"><div class="spd-n">87</div><div class="spd-u">km/H</div></div>
+    </div>
+    <div class="rp"><div class="ph"><div class="ph-dot" style="background:var(--primary);"></div><span class="ph-lbl">Climate Control</span></div><div class="temp-hero"><div class="temp-big">22°C</div><div class="temp-sub">Cabin AC On</div></div><div class="temp-ctrl"><button class="t-btn">−</button><button class="t-btn">+</button></div><div class="actog"><span style="font-size:15px;">❄️</span><span class="ac-lbl">A/C ON</span></div><div class="fan-sec"><div class="fan-lbl">Fan Speed · Level 3/5</div><div class="fan-bars"><div class="fb on" style="height:18%;"></div><div class="fb on" style="height:36%;"></div><div class="fb on" style="height:56%;"></div><div class="fb" style="height:74%;"></div><div class="fb" style="height:92%;"></div></div></div><div class="af-sec"><div class="af-lbl">Air Flow</div><div class="af-grid"><div class="afb on"><div class="afb-ic">💨</div><div class="afb-lb">Face</div></div><div class="afb"><div class="afb-ic">🦶</div><div class="afb-lb">Feet</div></div><div class="afb"><div class="afb-ic">🌬️</div><div class="afb-lb">Both</div></div><div class="afb"><div class="afb-ic">🪟</div><div class="afb-lb">Defrost</div></div></div></div></div>
+    <div class="bbar"><div class="bg"><div class="bi"><button class="bb sos" onclick="openSOS()">SOS</button></div></div><div class="bdv"></div><div class="bg"><div class="bi"><button class="bb">📞</button></div><div class="bi"><button class="bb" style="gap:4px;padding:0 10px;">🔊 <span style="font-size:10px;">Nav Voice</span></button></div><div class="bi"><button class="bb">⏭</button></div><div class="bi"><button class="bb charger" onclick="openCharger()" style="gap:4px;padding:0 10px;">⚡ <span style="font-size:10px;color:var(--primary);font-weight:600;">Charger</span></button></div></div><div class="bsp"></div><div class="brand"><div class="brand-n">Kenyalang X1</div><div class="brand-s">Borneo EV</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 5: NAVIGATION + EV ROUTE
+═══════════════════════════════════ -->
+<div class="screen" id="s5">
+  <div class="slb"><span class="sl-badge">Screen 5</span><span class="sl-name">Navigation + EV Route Active</span><span class="sl-sub">Charger waypoints on route · next stop card visible</span></div>
+  <div class="dash">
+    <div class="lp nav-lp">
+      <div class="ph"><div class="ph-dot" style="background:var(--green);box-shadow:0 0 6px var(--green);"></div><span class="ph-lbl">Energy &amp; Charging</span></div>
+      <button class="back-btn" onclick="go('s1',document.querySelectorAll('.snav')[0])">Back Home</button>
+      <div class="ring-wrap"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/><circle cx="60" cy="60" r="48" fill="none" stroke="#EF4444" stroke-width="9" stroke-linecap="round" stroke-dasharray="301" stroke-dashoffset="256" transform="rotate(-90 60 60)"/><text x="60" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="white" font-family="'Rajdhani',sans-serif">15 %</text><text x="60" y="72" text-anchor="middle" font-size="10" fill="#6B7A8E" font-family="'Exo 2',sans-serif" letter-spacing="2">BATTERY</text></svg></div>
+      <div class="rng"><span class="rng-n">79</span> <span class="rng-u"> km range</span></div>
+      <div class="ns-card">
+        <div class="ns-hdr">Next Charger Stop</div>
+        <div class="ns-name">Serian Rest Stop</div>
+        <div class="ns-detail">25 km · 34 kW DC Fast</div>
+        <div class="ns-time">Charge to 100%: ~22 min</div>
+        <div class="ns-detail" style="margin-top:4px;display:flex;justify-content:space-between;"><span>3/5 bays free</span><span style="color:var(--green);">Available</span></div>
+      </div>
+      <div class="cbtn" onclick="openCharger()"><span class="cbtn-ic">⚡</span><div><div class="cbtn-t">All on Route</div><div class="cbtn-s">3 charger stops ahead</div></div></div>
+    </div>
+    <div class="ctr">
+      <div class="map-bg"><svg class="msvg" viewBox="0 0 680 380" preserveAspectRatio="xMidYMid slice"><rect width="680" height="380" fill="#0d1520"/><ellipse cx="200" cy="100" rx="200" ry="80" fill="#0a1018" opacity=".9"/><ellipse cx="500" cy="300" rx="180" ry="120" fill="#0a1018" opacity=".8"/><path class="rdm" d="M80 50Q200 120 260 220"/><path class="rdm" d="M600 40Q500 140 440 260"/><path class="rd" d="M-10 190Q160 175 340 168Q520 161 700 154"/><path class="rd" d="M200 -10Q240 80 280 168Q310 240 320 380"/><path class="rd" d="M340 -10Q335 80 330 168Q325 260 310 380"/><path class="rt" d="M315 380Q318 300 322 240Q326 200 330 168Q340 130 370 90Q395 58 420 10"/><circle cx="420" cy="90" r="16" class="pin-red"/><text x="420" y="95" text-anchor="middle" font-size="14" fill="#EF4444" font-family="sans-serif">⚡</text><rect x="394" y="67" width="52" height="17" rx="4" fill="#1a0505" stroke="#EF4444" stroke-width="1"/><text x="420" y="79" text-anchor="middle" font-size="9" fill="#EF4444" font-family="'Exo 2',sans-serif">42km</text><circle cx="370" cy="150" r="16" class="pin-green"/><text x="370" y="155" text-anchor="middle" font-size="14" fill="#22C55E" font-family="sans-serif">⚡</text><rect x="344" y="127" width="52" height="17" rx="4" fill="#0a1a0a" stroke="#22C55E" stroke-width="1"/><text x="370" y="139" text-anchor="middle" font-size="9" fill="#22C55E" font-family="'Exo 2',sans-serif">25km</text><circle cx="350" cy="210" r="14" class="pin-amber"/><text x="350" y="215" text-anchor="middle" font-size="13" fill="#F59E0B" font-family="sans-serif">⚡</text><rect x="324" y="189" width="52" height="17" rx="4" fill="#1a1205" stroke="#F59E0B" stroke-width=".8"/><text x="350" y="200" text-anchor="middle" font-size="9" fill="#F59E0B" font-family="'Exo 2',sans-serif">19 km</text><circle cx="322" cy="295" r="14" fill="rgba(255,255,255,0.9)" stroke="white" stroke-width="2"/><circle cx="322" cy="295" r="5" fill="#333"/></svg></div>
+      <div class="ntop"><div class="t-arr" style="font-size:15px;">→</div><div style="flex:1;"><div class="t-dist">Turn right 400m</div><div class="t-road">Jalan Bako → towards Serian Charger</div></div><div><div class="eta-n">13:22</div><div class="eta-l">ETA · 248 km left</div></div></div>
+      <div class="spd"><div class="spd-n">87</div><div class="spd-u">km/H</div></div>
+      <svg class="compass" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="rgba(9,13,19,.8)" stroke="rgba(255,255,255,.2)" stroke-width="1"/><text x="26" y="14" text-anchor="middle" font-size="9" fill="var(--red)" font-family="'Rajdhani',sans-serif" font-weight="700">N</text><text x="26" y="42" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)" font-family="'Rajdhani',sans-serif">S</text><text x="10" y="30" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)" font-family="'Rajdhani',sans-serif">W</text><text x="42" y="30" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)" font-family="'Rajdhani',sans-serif">E</text><path d="M26 10 L22 26 L26 24 L30 26Z" fill="var(--red)"/><path d="M26 42 L22 26 L26 28 L30 26Z" fill="rgba(255,255,255,.4)"/></svg>
+    </div>
+    <div class="rp"><div class="ph"><div class="ph-dot" style="background:var(--primary);"></div><span class="ph-lbl">Climate Control</span></div><div class="temp-hero"><div class="temp-big">22°C</div><div class="temp-sub">Cabin AC On</div></div><div class="temp-ctrl"><button class="t-btn">−</button><button class="t-btn">+</button></div><div class="actog"><span style="font-size:15px;">❄️</span><span class="ac-lbl">A/C ON</span></div><div class="fan-sec"><div class="fan-lbl">Fan Speed · Level 3/5</div><div class="fan-bars"><div class="fb on" style="height:18%;"></div><div class="fb on" style="height:36%;"></div><div class="fb on" style="height:56%;"></div><div class="fb" style="height:74%;"></div><div class="fb" style="height:92%;"></div></div></div><div class="af-sec"><div class="af-lbl">Air Flow</div><div class="af-grid"><div class="afb on"><div class="afb-ic">💨</div><div class="afb-lb">Face</div></div><div class="afb"><div class="afb-ic">🦶</div><div class="afb-lb">Feet</div></div><div class="afb"><div class="afb-ic">🌬️</div><div class="afb-lb">Both</div></div><div class="afb"><div class="afb-ic">🪟</div><div class="afb-lb">Defrost</div></div></div></div></div>
+    <div class="bbar"><div class="bg"><div class="bi"><button class="bb sos" onclick="openSOS()">SOS</button></div></div><div class="bdv"></div><div class="bg"><div class="bi"><button class="bb">📞</button></div><div class="bi"><button class="bb" style="gap:4px;padding:0 10px;">🔊 <span style="font-size:10px;">Nav Voice</span></button></div><div class="bi"><button class="bb">⏭</button></div><div class="bi"><button class="bb charger" onclick="openCharger()" style="gap:4px;padding:0 10px;">⚡ <span style="font-size:10px;color:var(--primary);font-weight:600;">Charger</span></button></div></div><div class="bsp"></div><div class="brand"><div class="brand-n">Kenyalang X1</div><div class="brand-s">Borneo EV</div></div></div>
+  </div>
+</div>
+
+<script>
+function go(id,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.snav').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  if(btn)btn.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openCharger(){document.getElementById('charger-modal').classList.add('open');}
+function closeCharger(e){if(!e||e.target===document.getElementById('charger-modal'))document.getElementById('charger-modal').classList.remove('open');}
+function openSOS(){document.getElementById('sos-modal').classList.add('open');}
+function closeSOS(e){if(!e||e.target===document.getElementById('sos-modal'))document.getElementById('sos-modal').classList.remove('open');}
+function routeNow(){
+
+  // Close charger modal if open
+  closeCharger();
+  document.getElementById('charger-modal').classList.remove('open');
+
+  // Open Navigation Screen
+  go('s5', document.querySelectorAll('.snav')[4]);
+
+  // Change battery to critical state
+  document.querySelectorAll('.rng-n').forEach(el=>{
+    el.textContent = '79';
+    el.style.color = '#F87171';
+  });
+
+  // Change battery percentage text
+  document.querySelectorAll('text').forEach(t=>{
+    if(t.textContent.includes('75 %')){
+      t.textContent = '15 %';
+    }
+  });
+
+  // Optional: show route active toast
+  setTimeout(()=>{
+    alert('Navigation started to nearest charger station ⚡');
+  },300);
+}
+function togAC(){
+  const el=document.getElementById('actog'),lbl=document.getElementById('aclbl');
+  el.classList.toggle('off');
+  lbl.textContent=el.classList.contains('off')?'A/C OFF':'A/C ON';
+}
+function adjTemp(d){
+  document.querySelectorAll('.temp-big').forEach(el=>{
+    const txt=el.textContent.replace('°C','').trim();
+    let v=parseInt(txt)+d;
+    v=Math.max(16,Math.min(30,v));
+    el.textContent=v+'°C';
+  });
+}
+function togMute(){
+  const btn=document.getElementById('nmute');
+  const m=btn.innerHTML.includes('🔇');
+  btn.innerHTML=m?'🔊 <span style="font-size:10px;">Nav Voice</span>':'🔇 <span style="font-size:10px;">Muted</span>';
+}
+function setAF(i){document.querySelectorAll('.afb').forEach((b,j)=>b.classList.toggle('on',j===i));}
+</script>
+</body>
+</html>
+HTMLEOF
+echo "done"
+<script>
+// Fan speed state
+let currentFanSpeed = 3;
+
+// Update existing setFan function to be more explicit
+window.setFan = function(level) {
+  currentFanSpeed = level;
+  // Update fan label
+  document.querySelectorAll('[id^="fan-label"]').forEach(el => {
+    el.textContent = 'Fan Speed · Level ' + level + '/5';
+  });
+  // Update fan bars
+  document.querySelectorAll('.fan-bars, #drawer-fan').forEach(container => {
+    const bars = container.querySelectorAll('.fb, .d-fb');
+    bars.forEach((bar, index) => {
+      if(index < level) {
+        bar.classList.add('on');
+      } else {
+        bar.classList.remove('on');
+      }
+    });
+  });
+};
+
+// Initialize fan speed on load
+document.addEventListener('DOMContentLoaded', function() {
+  setFan(currentFanSpeed);
+});
+</script>
